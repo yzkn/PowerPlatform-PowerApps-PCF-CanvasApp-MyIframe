@@ -9,8 +9,50 @@
 	EXPRESSED OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE IMPLIED WARRANTIES OF
 	MERCHANTABILITY AND/OR FITNESS FOR A PARTICULAR PURPOSE.
  */
-.SampleNamespace\.MyIframe .SampleControl_IFrame
+.YA\.MyIframe .MyIframe_Root
 {
-    width: 800px;
-    height: 600px;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    max-width: 100%;
+    overflow: hidden;
+    text-align: left;
+}
+
+.YA\.MyIframe .MyIframe_Bar
+{
+    align-items: center;
+    display: flex;
+    flex: 0 0 auto;
+    font-size: 12px;
+    gap: 8px;
+    justify-content: space-between;
+    line-height: 16px;
+    min-height: 16px;
+    padding: 4px 0;
+}
+
+.YA\.MyIframe .MyIframe_Error
+{
+    color: #a80000;
+}
+
+.YA\.MyIframe .MyIframe_Link
+{
+    color: #0f548c;
+    margin-left: auto;
+    white-space: nowrap;
+}
+
+.YA\.MyIframe .MyIframe_Frame
+{
+    border: 0;
+    flex: 1 1 auto;
+    min-height: 0;
+    width: 100%;
+}
+
+.YA\.MyIframe [hidden]
+{
+    display: none;
 }

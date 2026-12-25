@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="MyIframe_Display_Key" xml:space="preserve">
+    <value>MyIframe</value>
+  </data>
+  <data name="MyIframe_Desc_Key" xml:space="preserve">
+    <value>Web ページを iframe に表示します</value>
+  </data>
+  <data name="urlValue_Display_Key" xml:space="preserve">
+    <value>urlValue</value>
+  </data>
+  <data name="urlValue_Desc_Key" xml:space="preserve">
+    <value>表示するページの URL。https の URL だけを指定できます</value>
+  </data>
+  <data name="frameWidthValue_Display_Key" xml:space="preserve">
+    <value>frameWidthValue</value>
+  </data>
+  <data name="frameWidthValue_Desc_Key" xml:space="preserve">
+    <value>幅 (ピクセル)。空の場合は、コントロールまたはフォームの幅に合わせます</value>
+  </data>
+  <data name="frameHeightValue_Display_Key" xml:space="preserve">
+    <value>frameHeightValue</value>
+  </data>
+  <data name="frameHeightValue_Desc_Key" xml:space="preserve">
+    <value>高さ (ピクセル)。空の場合は、コントロールの高さまたは 600 になります</value>
+  </data>
+  <data name="allowedDomains_Display_Key" xml:space="preserve">
+    <value>allowedDomains</value>
+  </data>
+  <data name="allowedDomains_Desc_Key" xml:space="preserve">
+    <value>表示を許可するドメイン。コンマで区切ります。例: www.example.com, *.example.org</value>
+  </data>
+  <data name="frameTitle_Display_Key" xml:space="preserve">
+    <value>frameTitle</value>
+  </data>
+  <data name="frameTitle_Desc_Key" xml:space="preserve">
+    <value>スクリーン リーダーが読み上げるページのタイトル</value>
+  </data>
+  <data name="OpenInNewTab" xml:space="preserve">
+    <value>新しいタブで開く</value>
+  </data>
+  <data name="Loading" xml:space="preserve">
+    <value>読み込んでいます...</value>
+  </data>
+  <data name="Error_Empty" xml:space="preserve">
+    <value>URL が指定されていません。</value>
+  </data>
+  <data name="Error_Invalid" xml:space="preserve">
+    <value>ページを表示できません。https:// で始まる URL を指定してください。</value>
+  </data>
+  <data name="Error_NotAllowed" xml:space="preserve">
+    <value>許可されていないドメインのため、ページを表示できません。</value>
+  </data>
+</root>

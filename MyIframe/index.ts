@@ -9,96 +9,121 @@
 	EXPRESSED OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE IMPLIED WARRANTIES OF
 	MERCHANTABILITY AND/OR FITNESS FOR A PARTICULAR PURPOSE.
  */
-
 import { IInputs, IOutputs } from "./generated/ManifestTypes";
+import { checkUrl, parseDomains } from "./url";
 
-export class MyIframe implements ComponentFramework.StandardControl<IInputs, IOutputs>
-{
-	// Reference to IFrame HTMLElement
-	private _myIframe: HTMLElement;
+const DEFAULT_HEIGHT = 600;
 
-	// Reference to the control container HTMLDivElement
-	// This element contains all elements of our custom control example
-	private _container: HTMLDivElement;
+// Without allow-top-navigation, the embedded page cannot replace the app
+const SANDBOX = "allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox";
 
-	// Flag if control view has been rendered
-	private _controlViewRendered: boolean;
+export class MyIframe implements ComponentFramework.StandardControl<IInputs, IOutputs> {
+	private _root: HTMLDivElement;
+	private _status: HTMLSpanElement;
+	private _link: HTMLAnchorElement;
+	private _frame: HTMLIFrameElement;
 
-	/**
-	 * Used to initialize the control instance. Controls can kick off remote server calls and other initialization actions here.
-	 * Data-set values are not initialized here, use updateView.
-	 * @param context The entire property bag available to control via Context Object; It contains values as set up by the customizer mapped to property names defined in the manifest, as well as utility functions.
-	 * @param notifyOutputChanged A callback method to alert the framework that the control has new outputs ready to be retrieved asynchronously.
-	 * @param state A piece of data that persists in one session for a single user. Can be set at any point in a controls life cycle by calling 'setControlState' in the Mode interface.
-	 * @param container If a control is marked control-type='standard', it will receive an empty div element within which it can render its content.
-	 */
+	// URL that is currently displayed. An empty string means that nothing is displayed
+	private _url = "";
+
 	public init(context: ComponentFramework.Context<IInputs>, notifyOutputChanged: () => void, state: ComponentFramework.Dictionary, container: HTMLDivElement): void {
-		this._container = container;
-		this._controlViewRendered = false;
+		context.mode.trackContainerResize(true);
+
+		this._root = document.createElement("div");
+		this._root.className = "MyIframe_Root";
+
+		const bar = document.createElement("div");
+		bar.className = "MyIframe_Bar";
+		this._status = document.createElement("span");
+		this._status.className = "MyIframe_Status";
+		this._status.setAttribute("role", "status");
+		this._link = document.createElement("a");
+		this._link.className = "MyIframe_Link";
+		this._link.target = "_blank";
+		this._link.rel = "noopener noreferrer";
+		this._link.hidden = true;
+		this._link.textContent = context.resources.getString("OpenInNewTab");
+		bar.append(this._status, this._link);
+
+		this._frame = document.createElement("iframe");
+		this._frame.className = "MyIframe_Frame";
+		this._frame.setAttribute("sandbox", SANDBOX);
+		this._frame.setAttribute("referrerpolicy", "strict-origin");
+		this._frame.hidden = true;
+		this._frame.addEventListener("load", this.onFrameLoad);
+
+		this._root.append(bar, this._frame);
+		container.appendChild(this._root);
 	}
 
-	/**
-	 * Called when any value in the property bag has changed. This includes field values, data-sets, global values such as container height and width, offline status, control metadata values such as label, visible, etc.
-	 * @param context The entire property bag available to control via Context Object; It contains values as set up by the customizer mapped to names defined in the manifest, as well as utility functions
-	 */
 	public updateView(context: ComponentFramework.Context<IInputs>): void {
-		if (!this._controlViewRendered) {
-			this._controlViewRendered = true;
-			this.renderIframe();
+		// Properties that are not configured in an existing form are undefined
+		const parameters: Partial<IInputs> = context.parameters;
+		this.updateSize(context);
+
+		const result = checkUrl(parameters.urlValue?.raw, parseDomains(parameters.allowedDomains?.raw));
+		const title = (parameters.frameTitle?.raw ?? "").trim() || (result.url ? new URL(result.url).hostname : "");
+		this._frame.title = title;
+		this._link.setAttribute("aria-label", `${context.resources.getString("OpenInNewTab")}: ${title}`);
+
+		if (result.url === undefined) {
+			this.clearFrame();
+			this._status.textContent = context.resources.getString("Error_" + result.error);
+			this._status.classList.toggle("MyIframe_Error", result.error !== "Empty");
+			return;
 		}
-
-		const urlValue = context.parameters.urlValue.raw ?? "https://www.bing.com/";
-		const frameWidth = Number.isInteger(context.parameters.frameWidthValue.raw) ? context.parameters.frameWidthValue.raw : 800;
-		const frameHeight = Number.isInteger(context.parameters.frameHeightValue.raw) ? context.parameters.frameHeightValue.raw : 600;
-		frameWidth && frameHeight && this.updateIframe(urlValue, frameWidth, frameHeight);
+		// updateView is also called when the size or other values change. Reload the page only when the URL changes
+		if (result.url === this._url) {
+			return;
+		}
+		const samePage = this._url !== "" && this._url.split("#")[0] === result.url.split("#")[0] && result.url.includes("#");
+		this._url = result.url;
+		this._status.classList.remove("MyIframe_Error");
+		// The load event does not occur when only the fragment changes
+		this._status.textContent = samePage ? "" : context.resources.getString("Loading");
+		this._link.href = result.url;
+		this._link.hidden = false;
+		this._frame.hidden = false;
+		this._frame.src = result.url;
 	}
 
-	/**
-	 * Render IFrame HTML Element and appends the IFrame to the control container
-	 */
-	private renderIframe(): void {
-		this._myIframe = this.createIFrameElement();
-		this._container.appendChild(this._myIframe);
-	}
-
-	/**
-	 * Updates the URL of the IFrame to display the page of the updated url
-	 * @param url : url of iframe
-	 * @param frameWidth : width of iframe
-	 * @param frameHeight : height of iframe
-	 */
-	private updateIframe(url: string, frameWidth: number, frameHeight: number): void {
-		// Update the IFrame to point to the updated URL
-		this._myIframe.setAttribute("src", url);
-		this._myIframe.style.height = frameHeight + "px";
-		this._myIframe.style.width = frameWidth + "px";
-	}
-
-	/**
-	 * Helper method to create an IFrame HTML Element
-	 */
-	private createIFrameElement(): HTMLElement {
-		const iFrameElement: HTMLElement = document.createElement("iframe");
-		iFrameElement.setAttribute("class", "SampleControl_IFrame");
-		iFrameElement.style.height = "600px";
-		iFrameElement.style.width = "800px";
-		return iFrameElement;
-	}
-
-	/**
-	 * It is called by the framework prior to a control receiving new data.
-	 * @returns an object based on nomenclature defined in manifest, expecting object[s] for property marked as "bound" or "output"
-	 */
 	public getOutputs(): IOutputs {
-		// no-op: method not leveraged by this example custom control
 		return {};
 	}
 
-	/**
-	 * Called when the control is to be removed from the DOM tree. Controls should use this call for cleanup.
-	 * i.e. cancelling any pending remote calls, removing listeners, etc.
-	 */
 	public destroy(): void {
-		// no-op: method not leveraged by this example custom control
+		this._frame.removeEventListener("load", this.onFrameLoad);
+	}
+
+	private onFrameLoad = (): void => {
+		if (this._url !== "") {
+			this._status.textContent = "";
+		}
+	};
+
+	private clearFrame(): void {
+		if (this._url !== "") {
+			this._url = "";
+			this._frame.src = "about:blank";
+		}
+		this._frame.hidden = true;
+		this._link.hidden = true;
+		this._link.removeAttribute("href");
+	}
+
+	// Uses the specified size. If it is not specified, uses the size of the control in canvas apps, or the width of the form in model-driven apps
+	private updateSize(context: ComponentFramework.Context<IInputs>): void {
+		const positive = (value: unknown): number | null => {
+			const size = Number(value);
+			return Number.isFinite(size) && size > 0 ? size : null;
+		};
+		const parameters: Partial<IInputs> = context.parameters;
+		// In model-driven apps, the height is not allocated, and the allocated width can be larger than the visible area
+		const allocatedHeight = positive(context.mode.allocatedHeight);
+		const allocatedWidth = allocatedHeight === null ? null : positive(context.mode.allocatedWidth);
+		const width = positive(parameters.frameWidthValue?.raw) ?? allocatedWidth;
+		const height = positive(parameters.frameHeightValue?.raw) ?? allocatedHeight ?? DEFAULT_HEIGHT;
+		this._root.style.width = width === null ? "100%" : `${width}px`;
+		this._root.style.height = `${height}px`;
 	}
 }
